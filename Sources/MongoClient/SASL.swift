@@ -241,13 +241,10 @@ fileprivate extension String {
         let maxCharacterIndex = allowedCharacters.count
 
         for _ in 0..<24 {
-            let randomNumber: Int
-
-            #if os(macOS) || os(iOS)
-            randomNumber = Int(arc4random_uniform(UInt32(maxCharacterIndex)))
-            #else
-            randomNumber = Int(random() % maxCharacterIndex)
-            #endif
+            // Both arc4random_uniform (Darwin) and random() (POSIX, not available on Windows at
+            // all) were platform-specific ways to get a random index. Int.random(in:) is
+            // portable across every platform this package targets and needs no #if branching.
+            let randomNumber = Int.random(in: 0..<maxCharacterIndex)
 
             let letter = allowedCharacters[allowedCharacters.index(baseIndex, offsetBy: randomNumber)]
 
